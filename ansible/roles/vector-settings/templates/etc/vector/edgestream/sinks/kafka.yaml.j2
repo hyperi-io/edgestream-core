@@ -16,7 +16,7 @@ bootstrap_servers:
 {{ H.render_list(_bs, '  ') }}
 {% else %}
 bootstrap_servers:
-  - "localhost:9092"
+- "localhost:9092"
 {% endif %}
 
 topic: "{{ H.get('topic','') }}"
@@ -30,15 +30,15 @@ encoding:
 {% endif %}
   csv:
     capacity: {{ H.getint('encoding.csv.capacity', 8192) }}
-    delimiter: "{{ H.get('encoding.csv.delimiter', ',') }}"
+    delimiter: {{ H.get('encoding.csv.delimiter', ',') | tojson }}
     double_quote: {{ H.getbool('encoding.csv.double_quote', true) }}
-    escape: "{{ H.get('encoding.csv.escape', '\"') }}"
+    escape: {{ H.get('encoding.csv.escape', '"') | tojson }}
 {% set _csv_fields = S.get('encoding.csv.fields') %}
 {% if (_csv_fields is string and _csv_fields|trim|length > 0) or (_csv_fields is sequence and not (_csv_fields is string) and _csv_fields|length > 0) %}
     fields:
 {{ H.render_list(_csv_fields, '      ') }}
 {% endif %}
-    quote: "{{ H.get('encoding.csv.quote', '\"') }}"
+    quote: {{ H.get('encoding.csv.quote', '"') | tojson }}
     quote_style: {{ H.get('encoding.csv.quote_style', 'necessary') }}
 {% set _csv_except = S.get('encoding.csv.except_fields') %}
 {% if (_csv_except is string and _csv_except|trim|length > 0) or (_csv_except is sequence and not (_csv_except is string) and _csv_except|length > 0) %}
@@ -75,7 +75,7 @@ key_field: "{{ _key_field }}"
 {% endif %}
 
 {% set _rdk = S.get('librdkafka_options') %}
-{% if _rdk is not none %}
+{% if _rdk is not none and ((_rdk is string and _rdk|trim|length > 0) or (_rdk is sequence and not (_rdk is string) and _rdk|length > 0)) %}
 librdkafka_options:
 {{ H.render_list(_rdk, '  ') }}
 {% endif %}
@@ -91,13 +91,13 @@ sasl:
 {% if _mech is not none and (_mech|string)|trim|length>0 %}
   mechanism: "{{ H.get('sasl.mechanism','') }}"
 {% endif %}
-{% set _su = S.get('sasl.username')  %}
-{% if _su  is not none and (_su|string)|trim|length>0  %}
-  username: "{{ H.get('sasl.username','') }}"
+{% set _su = S.get('sasl.username') %}
+{% if _su is not none and (_su|string)|trim|length>0 %}
+  username: {{ H.get('sasl.username','') | tojson }}
 {% endif %}
-{% set _sp = S.get('sasl.password')  %}
-{% if _sp  is not none and (_sp|string)|trim|length>0  %}
-  password: "{{ H.get('sasl.password','') }}"
+{% set _sp = S.get('sasl.password') %}
+{% if _sp is not none and (_sp|string)|trim|length>0 %}
+  password: {{ H.get('sasl.password','') | tojson }}
 {% endif %}
 
 socket_timeout_ms: {{ H.getint('socket_timeout_ms', 60000) }}
@@ -127,15 +127,15 @@ healthcheck:
 inputs:
 {% if m == 1 %}
 {% if destination.routes is defined and destination.routes | length > 0 %}
-  - 08_router.{{ H.sanitize(dest_name) }}
+- 08_router.{{ H.sanitize(dest_name) }}
 {% endif %}
 {% if destination.fallback is truthy(convert_bool=True) %}
-  - 08_router._unmatched
+- 08_router._unmatched
 {% endif %}
 {% elif idx < m %}
-  - 08_mplex_{{ H.sanitize(dest_name) }}.r{{ idx }}
+- 08_mplex_{{ H.sanitize(dest_name) }}.r{{ idx }}
 {% else %}
-  - 08_mplex_{{ H.sanitize(dest_name) }}._unmatched
+- 08_mplex_{{ H.sanitize(dest_name) }}._unmatched
 {% endif %}
 
 {# ---------- TLS (shared; Kafka is TCP; leave ALPN default behavior) ---------- #}

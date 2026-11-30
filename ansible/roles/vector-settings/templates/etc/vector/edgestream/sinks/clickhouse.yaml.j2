@@ -29,13 +29,14 @@ acknowledgements:
 {% if _auth_strategy is not none and (_auth_strategy|string)|trim|length > 0 %}
 auth:
   strategy: {{ _auth_strategy }}
+
 {% if _auth_strategy == 'basic' %}
-  user: "{{ H.get('auth.user', '') }}"
-  password: "{{ H.get('auth.password', '') }}"
+  user: {{ H.get('auth.user', '') | tojson }}
+  password: {{ H.get('auth.password', '') | tojson }}
 {% elif _auth_strategy == 'bearer' %}
-  token: "{{ H.get('auth.token', '') }}"
+  token: {{ H.get('auth.token', '') | tojson }}
 {% elif _auth_strategy == 'custom' %}
-  value: "{{ H.get('auth.value', '') }}"
+  value: {{ H.get('auth.value', '') | tojson }}
 {% elif _auth_strategy == 'aws' %}
 {% set _assume_role = S.get('auth.assume_role') %}
 {% if _assume_role is not none and (_assume_role|string)|trim|length > 0 %}

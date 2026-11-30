@@ -27,15 +27,15 @@ encoding:
     strip_schema_id_prefix: {{ H.getbool('encoding.avro.strip_schema_id_prefix', true) }}
   csv:
     capacity: {{ H.getint('encoding.csv.capacity', 8192) }}
-    delimiter: '{{ H.get('encoding.csv.delimiter', ',') }}'
+    delimiter: {{ H.get('encoding.csv.delimiter', ',') | tojson }}
     double_quote: {{ H.getbool('encoding.csv.double_quote', true) }}
-    escape: '{{ H.get('encoding.csv.escape', '\"') }}'
+    escape: {{ H.get('encoding.csv.escape', '"') | tojson }}
 {% set csv_fields = S.get('encoding.csv.fields') %}
 {% if (csv_fields is string and csv_fields|trim|length > 0) or (csv_fields is sequence and not (csv_fields is string) and csv_fields|length > 0) %}
     fields:
 {{ H.render_list(csv_fields, '      ') }}
 {% endif %}
-    quote: '{{ H.get('encoding.csv.quote', '\"') }}'
+    quote: {{ H.get('encoding.csv.quote', '"') | tojson }}
     quote_style: {{ H.get('encoding.csv.quote_style', 'necessary') }}
 {% set csv_except = S.get('encoding.csv.except_fields') %}
 {% if (csv_except is string and csv_except|trim|length > 0) or (csv_except is sequence and not (csv_except is string) and csv_except|length > 0) %}
@@ -72,13 +72,13 @@ healthcheck:
 inputs:
 {% if m == 1 %}
 {% if destination.routes is defined and destination.routes | length > 0 %}
-  - 08_router.{{ H.sanitize(dest_name) }}
+- 08_router.{{ H.sanitize(dest_name) }}
 {% endif %}
 {% if destination.fallback is truthy(convert_bool=True) %}
-  - 08_router._unmatched
+- 08_router._unmatched
 {% endif %}
 {% elif idx < m %}
-  - 08_mplex_{{ H.sanitize(dest_name) }}.r{{ idx }}
+- 08_mplex_{{ H.sanitize(dest_name) }}.r{{ idx }}
 {% else %}
-  - 08_mplex_{{ H.sanitize(dest_name) }}._unmatched
+- 08_mplex_{{ H.sanitize(dest_name) }}._unmatched
 {% endif %}
